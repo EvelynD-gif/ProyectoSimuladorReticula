@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YADJTec - Simulador de Retícula</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Iconos SVG personalizados
+        const CheckCircle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const XCircle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const AlertTriangle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+        );
+
+        const AlertCircle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const TrendingUp = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+        );
+
+        // Datos de la retícula completa
+        const reticulaData = [
+            // Semestre 1
+            [
+                { codigo: 'ACF-0901', nombre: 'Cálculo Diferencial', creditos: 5, color: 'bg-cyan-500' },
+                { codigo: 'AED-1285', nombre: 'Fundamentos de Programación', creditos: 5, color: 'bg-green-600' },
+                { codigo: 'ACA-0907', nombre: 'Taller de Ética', creditos: 4, color: 'bg-blue-400' },
+                { codigo: 'AEF-1041', nombre: 'Matemáticas Discretas', creditos: 5, color: 'bg-green-600' },
+                { codigo: 'SCH-1024', nombre: 'Taller de Administración', creditos: 4, color: 'bg-blue-400' },
+                { codigo: 'ACD-0908', nombre: 'Desarrollo Sustentable', creditos: 5, color: 'bg-cyan-500' }
+            ],
+            // Semestre 2
+            [
+                { codigo: 'ACF-0902', nombre: 'Cálculo Integral', creditos: 5, color: 'bg-cyan-500' },
+                { codigo: 'AED-1286', nombre: 'Programación Orientada a Objetos', creditos: 5, color: 'bg-green-600' },
+                { codigo: 'AEC-1008', nombre: 'Contabilidad Financiera', creditos: 4, color: 'bg-cyan-500' },
+                { codigo: 'AEC-1058', nombre: 'Química', creditos: 4, color: 'bg-cyan-500' },
+                { codigo: 'ACF-0903', nombre: 'Álgebra Lineal', creditos: 5, color: 'bg-cyan-500' },
+                { codigo: 'AEF-1052', nombre: 'Probabilidad y Estadística', creditos: 5, color: 'bg-green-600' }
+            ],
+            // Semestre 3
+            [
+                { codigo: 'ACF-0904', nombre: 'Cálculo Vectorial', creditos: 5, color: 'bg-cyan-500' },
+                { codigo: 'AED-1026', nombre: 'Estructura de Datos', creditos: 5, color: 'bg-green-600' },
+                { codigo: 'SCC-1005', nombre: 'Cultura Empresarial', creditos: 4, color: 'bg-blue-300' },
+                { codigo: 'SCC-1013', nombre: 'Investigación de Operaciones', creditos: 4, color: 'bg-blue-300' },
+                { codigo: 'ACC-0906', nombre: 'Fundamentos de Investigación', creditos: 4, color: 'bg-yellow-200' },
+                { codigo: 'SCF-1006', nombre: 'Física General', creditos: 5, color: 'bg-blue-300' }
+            ],
+            // Semestre 4
+            [
+                { codigo: 'ACF-0905', nombre: 'Ecuaciones Diferenciales', creditos: 5, color: 'bg-cyan-400' },
+                { codigo: 'SCC-1017', nombre: 'Métodos Numéricos', creditos: 4, color: 'bg-cyan-400' },
+                { codigo: 'SCD-1027', nombre: 'Tópicos Avanzados de Programación', creditos: 5, color: 'bg-green-500' },
+                { codigo: 'AEF-1031', nombre: 'Fundamentos de Base de Datos', creditos: 5, color: 'bg-red-400' },
+                { codigo: 'SCC-1010', nombre: 'Graficación', creditos: 4, color: 'bg-green-500' },
+                { codigo: 'SCD-1018', nombre: 'Principios Eléctricos', creditos: 5, color: 'bg-orange-300' }
+            ],
+            // Semestre 5
+            [
+                { codigo: 'SCD-1015', nombre: 'Sistemas Operativos I', creditos: 5, color: 'bg-purple-300' },
+                { codigo: 'AEC-1034', nombre: 'Fundamentos de Telecomunicaciones', creditos: 4, color: 'bg-pink-500' },
+                { codigo: 'SCA-1025', nombre: 'Taller de Base de Datos', creditos: 4, color: 'bg-red-500' },
+                { codigo: 'AEC-1061', nombre: 'Sistemas Operativos', creditos: 4, color: 'bg-cyan-300' },
+                { codigo: 'SCD-1022', nombre: 'Simulación', creditos: 5, color: 'bg-green-500' },
+                { codigo: 'SCD-1003', nombre: 'Arquitectura de Computadoras', creditos: 5, color: 'bg-orange-400' }
+            ],
+            // Semestre 6
+            [
+                { codigo: 'SCD-1016', nombre: 'Sistemas Operativos II', creditos: 5, color: 'bg-purple-300' },
+                { codigo: 'SCD-1021', nombre: 'Redes de Computadoras', creditos: 5, color: 'bg-pink-600' },
+                { codigo: 'SCB-1001', nombre: 'Administración de Base de Datos', creditos: 5, color: 'bg-red-600' },
+                { codigo: 'SCA-1026', nombre: 'Taller de Sistemas Operativos', creditos: 4, color: 'bg-cyan-300' },
+                { codigo: 'SCD-1007', nombre: 'Fundamentos de Ingeniería de Software', creditos: 4, color: 'bg-green-400' },
+                { codigo: 'SCC-1014', nombre: 'Lenguajes de Interfaz', creditos: 4, color: 'bg-orange-400' }
+            ],
+            // Semestre 7
+            [
+                { codigo: 'SCC-1019', nombre: 'Programación Web', creditos: 4, color: 'bg-purple-400' },
+                { codigo: 'SCA-1002', nombre: 'Administración de Redes', creditos: 4, color: 'bg-pink-600' },
+                { codigo: 'AEB-1055', nombre: 'Programación Lógica', creditos: 5, color: 'bg-red-600' },
+                { codigo: 'MCD-2103', nombre: 'Introducción Ing. Software', creditos: 5, color: 'bg-gray-700', textColor: 'text-white' },
+                { codigo: 'SCD-1011', nombre: 'Ingeniería de Software', creditos: 5, color: 'bg-green-400' },
+                { codigo: 'SCC-1023', nombre: 'Sistemas Programables', creditos: 4, color: 'bg-orange-400' }
+            ],
+            // Semestre 8
+            [
+                { codigo: 'SCC-1012', nombre: 'Inteligencia Artificial', creditos: 4, color: 'bg-purple-300' },
+                { codigo: 'ACA-0910', nombre: 'Taller de Investigación I', creditos: 4, color: 'bg-yellow-300' },
+                { codigo: 'MCD-2101', nombre: 'Programación Front End', creditos: 5, color: 'bg-gray-700', textColor: 'text-white' },
+                { codigo: 'SCC-1009', nombre: 'Gestión de Proyectos', creditos: 5, color: 'bg-green-400' },
+                { codigo: 'MCD-2102', nombre: 'Programación Back End', creditos: 5, color: 'bg-gray-700', textColor: 'text-white' }
+            ],
+            // Semestre 9
+            [
+                { codigo: 'MCD-2104', nombre: 'Especialización Profesional', creditos: 5, color: 'bg-gray-800', textColor: 'text-white' },
+                { codigo: 'MCD-2105', nombre: 'Internet de las Cosas', creditos: 5, color: 'bg-gray-800', textColor: 'text-white' },
+                { codigo: 'ACA-0909', nombre: 'Taller de Investigación II', creditos: 4, color: 'bg-yellow-300' }
+            ]
+        ];
+
+        function ReticulaSimulator() {
+            // Recuperar datos del localStorage
+const numeroControl = localStorage.getItem('yadjtech_numeroControl') || '12345678';
+const nombreCompleto = localStorage.getItem('yadjtech_nombreCompleto') || 'Estudiante Demo';
+
+const [studentData] = useState({
+    numeroControl: numeroControl,
+    nombre: nombreCompleto
+
+            });
+
+            const [materiaStatus, setMateriaStatus] = useState({});
+            const [showRecommendations, setShowRecommendations] = useState(false);
+            const [selectedMateria, setSelectedMateria] = useState(null);
+
+            const handleMateriaClick = (codigo, nombre) => {
+                setSelectedMateria({ codigo, nombre });
+            };
+
+            const setStatus = (status) => {
+                if (selectedMateria) {
+                    setMateriaStatus(prev => ({
+                        ...prev,
+                        [selectedMateria.codigo]: status
+                    }));
+                    setSelectedMateria(null);
+                }
+            };
+
+            const getMateriaStyle = (codigo) => {
+                const status = materiaStatus[codigo];
+                if (!status) return 'border-2 border-gray-300';
+                
+                switch(status) {
+                    case 'aprobada': return 'border-4 border-green-600 bg-green-50';
+                    case 'reprobada': return 'border-4 border-red-600 bg-red-50';
+                    case 'segunda': return 'border-4 border-yellow-600 bg-yellow-50';
+                    case 'especial': return 'border-4 border-orange-600 bg-orange-50';
+                    default: return 'border-2 border-gray-300';
+                }
+            };
+
+            const getStatusIcon = (codigo) => {
+                const status = materiaStatus[codigo];
+                if (!status) return null;
+                
+                switch(status) {
+                    case 'aprobada': return <CheckCircle className="w-4 h-4 text-green-600" />;
+                    case 'reprobada': return <XCircle className="w-4 h-4 text-red-600" />;
+                    case 'segunda': return <AlertTriangle className="w-4 h-4 text-yellow-600" />;
+                    case 'especial': return <AlertCircle className="w-4 h-4 text-orange-600" />;
+                    default: return null;
+                }
+            };
+
+            const generateRecommendations = () => {
+                const stats = {
+                    aprobadas: 0,
+                    reprobadas: 0,
+                    segunda: 0,
+                    especial: 0,
+                    total: 0
+                };
+
+                Object.values(materiaStatus).forEach(status => {
+                    stats.total++;
+                    stats[status]++;
+                });
+
+                const totalMaterias = reticulaData.flat().length;
+                const progreso = (stats.aprobadas / totalMaterias) * 100;
+                const enRiesgo = stats.reprobadas + stats.segunda + stats.especial;
+
+                let recomendaciones = [];
+                let situacion = '';
+
+                if (progreso >= 80) {
+                    situacion = '¡Excelente! Estás muy cerca de terminar';
+                    recomendaciones.push('Continúa con tu buen desempeño');
+                    recomendaciones.push('Considera inscribir tu residencia profesional');
+                } else if (progreso >= 70) {
+                    situacion = 'Buen progreso, pero puedes mejorar';
+                    if (enRiesgo > 0) {
+                        recomendaciones.push('Considera tomar cursos de verano para materias reprobadas');
+                        recomendaciones.push('Busca asesorías para materias en segunda oportunidad');
+                    }
+                } else if (progreso >= 40) {
+                    situacion = 'Estás en riesgo de retraso';
+                    recomendaciones.push('⚠️ URGENTE: Toma cursos de verano para recuperar materias');
+                    recomendaciones.push('Solicita asesorías académicas inmediatamente');
+                    recomendaciones.push('Considera reducir tu carga de trabajo externo');
+                } else {
+                    situacion = '⚠️ Situación crítica - Acción inmediata requerida';
+                    recomendaciones.push('🚨 Habla con tu tutor académico HOY');
+                    recomendaciones.push('🚨 Inscribe curso de verano OBLIGATORIAMENTE');
+                    recomendaciones.push('🚨 Considera solicitar baja temporal si es necesario');
+                }
+
+                const semestresFaltantes = Math.ceil((totalMaterias - stats.aprobadas) / 6);
+                const probabilidadVerano = enRiesgo > 2 ? 'Alta' : 'Media';
+
+                return {
+                    stats,
+                    progreso: progreso.toFixed(1),
+                    situacion,
+                    recomendaciones,
+                    semestresFaltantes,
+                    probabilidadVerano,
+                    totalMaterias
+                };
+            };
+
+            const recommendations = showRecommendations ? generateRecommendations() : null;
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 to-gray-100 p-4">
+                    {/* Header */}
+                    <div className="bg-white rounded-lg shadow-lg p-4 mb-4">
+                        <div className="flex items-center justify-between flex-wrap gap-4">
+                            <div className="flex items-center gap-4">
+                                <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-3xl">
+                                    🤖
+                                </div>
+                                <div>
+                                    <h1 className="text-2xl font-bold text-blue-700">YADJTec - Simulador de Retícula</h1>
+                                    <p className="text-sm text-gray-600">
+                                        {studentData.nombre} - {studentData.numeroControl}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setShowRecommendations(!showRecommendations)}
+                                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-all"
+                            >
+                                <TrendingUp className="w-5 h-5" />
+                                Analizar Progreso
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Leyenda */}
+                    <div className="bg-white rounded-lg shadow-lg p-4 mb-4">
+                        <h3 className="font-bold mb-2">Leyenda de Estados:</h3>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                            <div className="flex items-center gap-2">
+                                <CheckCircle className="w-4 h-4 text-green-600" />
+                                <span>Aprobada</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <XCircle className="w-4 h-4 text-red-600" />
+                                <span>Reprobada</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <AlertTriangle className="w-4 h-4 text-yellow-600" />
+                                <span>Segunda Oportunidad</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <AlertCircle className="w-4 h-4 text-orange-600" />
+                                <span>Examen Especial</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Retícula */}
+                    <div className="bg-white rounded-lg shadow-lg p-6 mb-4 overflow-x-auto">
+                        <div className="min-w-max">
+                            <div className="grid grid-cols-9 gap-3">
+                                {reticulaData.map((semestre, idx) => (
+                                    <div key={idx} className="flex flex-col gap-3">
+                                        <div className="bg-blue-700 text-white text-center py-2 rounded font-bold text-sm">
+                                            Semestre {idx + 1}
+                                        </div>
+                                        {semestre.map((materia) => (
+                                            <div
+                                                key={materia.codigo}
+                                                onClick={() => handleMateriaClick(materia.codigo, materia.nombre)}
+                                                className={`${materia.color} ${materia.textColor || 'text-white'} p-3 rounded-lg cursor-pointer hover:shadow-lg transition-all ${getMateriaStyle(materia.codigo)} relative min-h-[120px]`}
+                                            >
+                                                <div className="absolute top-1 right-1">
+                                                    {getStatusIcon(materia.codigo)}
+                                                </div>
+                                                <div className="text-xs font-bold">{materia.codigo}</div>
+                                                <div className="text-xs mt-1">{materia.nombre}</div>
+                                                <div className="text-xs mt-1 font-semibold">Créditos: {materia.creditos}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Modal de selección */}
+                    {selectedMateria && (
+                        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                            <div className="bg-white rounded-lg p-6 max-w-md w-full">
+                                <h3 className="text-xl font-bold mb-2">{selectedMateria.nombre}</h3>
+                                <p className="text-gray-600 mb-4">{selectedMateria.codigo}</p>
+                                <div className="space-y-2">
+                                    <button
+                                        onClick={() => setStatus('aprobada')}
+                                        className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg flex items-center justify-center gap-2"
+                                    >
+                                        <CheckCircle className="w-5 h-5" />
+                                        Aprobada
+                                    </button>
+                                    <button
+                                        onClick={() => setStatus('reprobada')}
+                                        className="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg flex items-center justify-center gap-2"
+                                    >
+                                        <XCircle className="w-5 h-5" />
+                                        Reprobada
+                                    </button>
+                                    <button
+                                        onClick={() => setStatus('segunda')}
+                                        className="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-3 rounded-lg flex items-center justify-center gap-2"
+                                    >
+                                        <AlertTriangle className="w-5 h-5" />
+                                        Repeticion
+                                    </button>
+                                    <button
+                                        onClick={() => setStatus('especial')}
+                                        className="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 rounded-lg flex items-center justify-center gap-2"
+                                    >
+                                        <AlertCircle className="w-5 h-5" />
+                                        Especial
+                                    </button>
+                                    <button
+                                        onClick={() => setSelectedMateria(null)}
+                                        className="w-full bg-gray-400 hover:bg-gray-500 text-white py-3 rounded-lg"
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Panel de Recomendaciones */}
+                    {showRecommendations && recommendations && (
+                        <div className="bg-white rounded-lg shadow-lg p-6">
+                            <h2 className="text-2xl font-bold mb-4 text-blue-700">
+                                📊 Análisis de Progreso Académico
+                            </h2>
+                            
+                            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+                                <div className="bg-green-100 p-4 rounded-lg text-center">
+                                    <div className="text-3xl font-bold text-green-700">{recommendations.stats.aprobadas}</div>
+                                    <div className="text-sm text-gray-600">Aprobadas</div>
+                                </div>
+                                <div className="bg-red-100 p-4 rounded-lg text-center">
+                                    <div className="text-3xl font-bold text-red-700">{recommendations.stats.reprobadas}</div>
+                                    <div className="text-sm text-gray-600">Reprobadas</div>
+                                </div>
+                                <div className="bg-yellow-100 p-4 rounded-lg text-center">
+                                    <div className="text-3xl font-bold text-yellow-700">{recommendations.stats.segunda}</div>
+                                    <div className="text-sm text-gray-600">2da Oport.</div>
+                                </div>
+                                <div className="bg-orange-100 p-4 rounded-lg text-center">
+                                    <div className="text-3xl font-bold text-orange-700">{recommendations.stats.especial}</div>
+                                    <div className="text-sm text-gray-600">Especiales</div>
+                                </div>
+                                <div className="bg-blue-100 p-4 rounded-lg text-center">
+                                    <div className="text-3xl font-bold text-blue-700">{recommendations.progreso}%</div>
+                                    <div className="text-sm text-gray-600">Progreso</div>
+                                </div>
+                            </div>
+
+                            <div className="mb-6">
+                                <div className="flex justify-between mb-1">
+                                    <span className="text-sm font-semibold">Progreso de Carrera</span>
+                                    <span className="text-sm">{recommendations.stats.aprobadas}/{recommendations.totalMaterias}</span>
+                                </div>
+                                <div className="w-full bg-gray-200 rounded-full h-4">
+                                    <div
+                                        className="bg-blue-600 h-4 rounded-full transition-all"
+                                        style={{ width: `${recommendations.progreso}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div className="bg-blue-50 border-l-4 border-blue-600 p-4 mb-4">
+                                <h3 className="font-bold text-lg mb-2">Situación Actual:</h3>
+                                <p className="text-lg">{recommendations.situacion}</p>
+                            </div>
+
+                            <div className="bg-purple-50 border-l-4 border-purple-600 p-4 mb-4">
+                                <h3 className="font-bold text-lg mb-2">📈 Proyección (Simulación):</h3>
+                                <p>• Semestres estimados: <strong>{recommendations.semestresFaltantes}</strong></p>
+                                <p>• Probabilidad verano: <strong>{recommendations.probabilidadVerano}</strong></p>
+                            </div>
+
+                            <div className="bg-yellow-50 border-l-4 border-yellow-600 p-4">
+                                <h3 className="font-bold text-lg mb-3">💡 Recomendaciones:</h3>
+                                <ul className="space-y-2">
+                                    {recommendations.recomendaciones.map((rec, idx) => (
+                                        <li key={idx} className="flex items-start gap-2">
+                                            <span className="text-yellow-600 mt-1">▶</span>
+                                            <span>{rec}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <button
+                                onClick={() => setShowRecommendations(false)}
+                                className="mt-4 w-full bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-lg"
+                            >
+                                Cerrar Análisis
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<ReticulaSimulator />, document.getElementById('root'));
+    </script>
+</body>
+</html>
